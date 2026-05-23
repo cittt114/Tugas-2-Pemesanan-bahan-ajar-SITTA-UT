@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tracking Delivery Order - SITTA UT</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="navbar">
+        <div class="nav-container">
+          <span class="logo">📖 SITTA-UT</span>
+          <div class="nav-links">
+            <a href="index.html">Dashboard</a>
+            <a href="stok.html">Informasi Bahan Ajar</a>
+            <a href="tracking.html" class="active">Tracking Pengiriman</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="header-action">
+          <h2>🚚 Tracking Delivery Order (DO)</h2>
+          <a href="index.html" class="btn-secondary">← Kembali ke Menu</a>
+        </div>
+
+        <div class="card">
+          <h3>Formulir Entri Pengiriman Baru</h3>
+          <form @submit.prevent="simpanDO" class="form-grid">
+            <div class="form-group">
+              <label>Nomor DO (Otomatis Generasi)</label>
+              <input
+                type="text"
+                :value="generatedDONumber"
+                disabled
+                class="input-disabled"
+              />
+            </div>
+            <div class="form-group">
+              <label>NIM Mahasiswa</label>
+              <input
+                type="text"
+                v-model="formDO.nim"
+                placeholder="Masukkan NIM 9 Digit"
+                required
+                pattern="[0-9]{9,15}"
+              />
+            </div>
+            <div class="form-group">
+              <label>Nama Penerima</label>
+              <input
+                type="text"
+                v-model="formDO.nama"
+                placeholder="Nama Lengkap Mahasiswa"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Ekspedisi Pengiriman</label>
+              <select v-model="formDO.ekspedisi" required>
+                <option value="">-- Pilih Layanan Ekspedisi --</option>
+                <option
+                  v-for="kurir in pengirimanList"
+                  :key="kurir.kode"
+                  :value="kurir.nama"
+                >
+                  {{ kurir.nama }}
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Pilih Paket Bahan Ajar</label>
+              <select
+                v-model="selectedPaketKode"
+                @change="updatePaketDetail"
+                required
+              >
+                <option value="">-- Pilih Paket --</option>
+                <option v-for="p in paket" :key="p.kode" :value="p.kode">
+                  {{ p.kode }} - {{ p.nama }}
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tanggal Pengiriman</label>
+              <input type="date" v-model="formDO.tanggalKirim" required />
+            </div>
+
+            <div
+              v-if="detailPaket"
+              class="form-group full-width detail-box animate-fade"
+            >
+              <h4>📋 Detail Isi {{ detailPaket.nama }}:</h4>
+              <ul>
+                <li v-for="isi in detailPaket.isi" :key="isi">
+                  Buku Modul Mata Kuliah: <strong>{{ isi }}</strong>
+                </li>
+              </ul>
+              <div class="price-tag">
+                Total Biaya Paket:
+                <span>Rp {{ detailPaket.harga.toLocaleString('id-ID') }}</span>
+              </div>
+            </div>
+
+            <div
+              class="form-group full-width"
+              style="text-align: right; margin-top: 15px"
+            >
+              <button type="submit" class="btn-primary">
+                📦 Simpan & Kirim DO
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card table-responsive">
+          <h3>📋 Daftar Tracking Logistik Terkini</h3>
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Nomor DO</th>
+                <th>NIM</th>
+                <th>Nama Mahasiswa</th>
+                <th>Ekspedisi</th>
+                <th>Paket Modul</th>
+                <th>Tanggal Kirim</th>
+                <th>Total Tagihan</th>
+                <th>Status Paket</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(data, key) in listTracking" :key="key">
+                <td><strong class="text-primary">{{ key }}</strong></td>
+                <td>{{ data.nim }}</td>
+                <td>{{ data.nama }}</td>
+                <td>{{ data.ekspedisi }}</td>
+                <td>
+                  <span class="badge badge-outline">{{ data.paket }}</span>
+                </td>
+                <td>{{ data.tanggalKirim }}</td>
+                <td>
+                  <strong>Rp {{ data.total.toLocaleString('id-ID') }}</strong>
+                </td>
+                <td>
+                  <span
+                    v-if="data.status === 'Selesai / Diterima'"
+                    class="badge badge-success"
+                    >✓ {{ data.status }}</span
+                  >
+                  <span
+                    v-else-if="data.status === 'Dalam Perjalanan'"
+                    class="badge badge-warning"
+                    >🚚 {{ data.status }}</span
+                  >
+                  <span v-else class="badge badge-outline"
+                    >⏳ {{ data.status }}</span
+                  >
+                </td>
+                <td>
+                  <button
+                    @click="pilihPelacakan(key)"
+                    class="btn-reset"
+                    style="background-color: #1e3c72"
+                  >
+                    🔍 Lacak
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          v-if="activeDO && listTracking[activeDO]"
+          class="card"
+          style="margin-top: 20px; border-top: 4px solid #2a5298"
+        >
+          <h3>
+            📍 Detail Perjalanan Paket logistik:
+            <span style="color: #2a5298">{{ activeDO }}</span>
+          </h3>
+          <p style="font-size: 14px; margin-bottom: 15px">
+            Penerima: <strong>{{ listTracking[activeDO].nama }}</strong> |
+            Status: <strong>{{ listTracking[activeDO].status }}</strong>
+          </p>
+
+          <div class="timeline" style="padding-left: 10px">
+            <div
+              v-for="log in listTracking[activeDO].perjalanan"
+              :key="log.waktu"
+              style="
+                margin-bottom: 15px;
+                border-left: 2px dashed #1e3c72;
+                padding-left: 15px;
+                position: relative;
+              "
+            >
+              <span
+                style="
+                  position: absolute;
+                  left: -6px;
+                  top: 4px;
+                  width: 10px;
+                  height: 10px;
+                  background: #2a5298;
+                  border-radius: 50%;
+                "
+              ></span>
+              <small style="color: #666; font-size: 11px"
+                >{{ log.waktu }}</small
+              >
+              <p
+                style="
+                  font-size: 14px;
+                  margin-top: 2px;
+                  font-weight: 500;
+                  color: #333;
+                "
+              >
+                {{ log.keterangan }}
+              </p>
+            </div>
+
+            <div
+              v-if="!listTracking[activeDO].perjalanan || listTracking[activeDO].perjalanan.length === 0"
+              style="color: #777; font-style: italic; font-size: 14px"
+            >
+              Data kiriman baru berhasil didaftarkan. Menunggu kurir ekspedisi
+              menjemput paket di gudang UT Pusat.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/tracking-app.js"></script>
+  </body>
+</html>

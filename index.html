@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SITTA UT - Sistem Informasi Tiras & Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      /* Gaya khusus untuk halaman Dashboard Utama */
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f7f6;
+      }
+
+      .navbar-custom {
+        background-color: #1e3c72;
+        padding: 15px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar-brand {
+        font-size: 20px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .navbar-brand span {
+        color: #f39c12;
+      }
+
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        margin-left: 20px;
+        font-size: 15px;
+        opacity: 0.9;
+      }
+
+      .nav-links a.active,
+      .nav-links a:hover {
+        opacity: 1;
+        border-bottom: 2px solid #f39c12;
+        padding-bottom: 5px;
+      }
+
+      .hero-section {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        text-align: center;
+        padding: 80px 20px;
+        border-bottom-left-radius: 50px;
+        border-bottom-right-radius: 50px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .badge-tugas {
+        background-color: #f39c12;
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        display: inline-block;
+        margin-bottom: 15px;
+        letter-spacing: 1px;
+      }
+
+      .hero-section h1 {
+        font-size: 36px;
+        margin: 0 0 15px 0;
+        font-weight: 700;
+      }
+
+      .hero-section p {
+        font-size: 16px;
+        max-width: 600px;
+        margin: 0 auto 35px auto;
+        opacity: 0.85;
+        line-height: 1.6;
+      }
+
+      .dashboard-container {
+        max-width: 800px;
+        margin: -40px auto 50px auto;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .btn-dashboard {
+        background: white;
+        padding: 20px 30px;
+        border-radius: 15px;
+        text-align: center;
+        text-decoration: none;
+        color: #333;
+        font-weight: 600;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .btn-dashboard:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(30, 60, 114, 0.2);
+        color: #1e3c72;
+        background-color: #fcfdfd;
+      }
+
+      .btn-dashboard span {
+        font-size: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar-custom">
+      <div class="navbar-brand">📦 SITTA <span>UT</span></div>
+      <div class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="stok.html">Stok Bahan Ajar</a>
+        <a href="tracking.html">Tracking Pengiriman</a>
+      </div>
+    </nav>
+
+    <header class="hero-section">
+      <div class="badge-tugas">📌 NIM: 054025711 - CITRA DEWI</div>
+      <h1>Sistem Informasi Tiras &<br />Bahan Ajar UT</h1>
+      <p>
+        Platform manajemen stok distribusi dan pengiriman bahan ajar Universitas
+        Terbuka. Pantau ketersediaan buku, kelola reorder, dan kelola nomor
+        delivery order secara real-time.
+      </p>
+    </header>
+
+    <main class="dashboard-container">
+      <a href="stok.html" class="btn-dashboard">
+        <span>📊</span> Halaman Stok Bahan Ajar
+      </a>
+      <a href="tracking.html" class="btn-dashboard">
+        <span>🚚</span> Tracking Delivery Order (DO)
+      </a>
+    </main>
+  </body>
+</html>
